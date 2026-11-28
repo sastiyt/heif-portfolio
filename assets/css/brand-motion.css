@@ -65,7 +65,7 @@ body > header nav ul li a:has(.nav-label) { position:relative; }
 .brand-loader { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; background:#050906; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease,visibility .18s; }
 .brand-loader picture { width:min(32vw,140px); display:block; }
 .brand-loader img { display:block; width:100%; height:auto; }
-.brand-loading .brand-loader { opacity:1; visibility:visible; animation:brand-loader-timeout 1.8s step-end forwards; }
+.brand-loading .brand-loader { opacity:1; visibility:visible; animation:brand-loader-timeout .9s step-end forwards; }
 @keyframes brand-loader-timeout { 0%{opacity:1;visibility:visible} 100%{opacity:0;visibility:hidden} }
 @media(prefers-reduced-motion:reduce) { .brand-loader { display:none; } }
 

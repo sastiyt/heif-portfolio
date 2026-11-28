@@ -12,15 +12,16 @@
   const layer=document.createElement('canvas');layer.className='cosmic-entry-particles';layer.setAttribute('aria-hidden','true');
   const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
   layer.width=w*dpr;layer.height=h*dpr;entry.appendChild(layer);
-  const c=layer.getContext('2d');c.scale(dpr,dpr);
-  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
-  const m=mask.getContext('2d',{willReadFrequently:true});
-  for(const span of enter.children){const b=span.getBoundingClientRect(),style=getComputedStyle(span);m.font=style.font;m.fillStyle=style.color;m.textBaseline='middle';m.fillText(span.textContent,b.left,b.top+b.height/2);}
-  const bounds=enter.getBoundingClientRect(),pixels=m.getImageData(0,0,w,h).data,points=[];
-  for(let y=Math.max(0,Math.floor(bounds.top));y<Math.min(h,bounds.bottom);y+=2)for(let x=Math.max(0,Math.floor(bounds.left));x<Math.min(w,bounds.right);x+=2){
-   const at=(y*w+x)*4;if(pixels[at+3]<80)continue;
+  const c=layer.getContext('2d');if(!c){layer.remove();return;}c.scale(dpr,dpr);
+  const bounds=enter.getBoundingClientRect();
+  const mask=document.createElement('canvas');mask.width=Math.ceil(bounds.width);mask.height=Math.ceil(bounds.height);
+  const m=mask.getContext('2d',{willReadFrequently:true});if(!m){layer.remove();return;}
+  for(const span of enter.children){const b=span.getBoundingClientRect(),style=getComputedStyle(span);m.font=style.font;m.fillStyle=style.color;m.textBaseline='middle';m.fillText(span.textContent,b.left-bounds.left,b.top-bounds.top+b.height/2);}
+  const pixels=m.getImageData(0,0,mask.width,mask.height).data,points=[];
+  for(let y=0;y<mask.height;y+=2)for(let x=0;x<mask.width;x+=2){
+   const at=(y*mask.width+x)*4;if(pixels[at+3]<80)continue;
    const angle=Math.random()*Math.PI*2,speed=35+Math.random()*130;
-   points.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:.6+Math.random(),color:`rgb(${pixels[at]},${pixels[at+1]},${pixels[at+2]})`});
+   points.push({x:x+bounds.left,y:y+bounds.top,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:.6+Math.random(),color:`rgb(${pixels[at]},${pixels[at+1]},${pixels[at+2]})`});
   }
   const start=performance.now();
   const render=now=>{
@@ -40,7 +41,8 @@
  const begin=()=>{
   if(flying)return;flying=true;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
-  scatterLabel();enter.disabled=true;entry.classList.add('is-dispersing');
+  try{scatterLabel();}catch{/* Entry must remain usable if canvas readback fails. */}
+  enter.disabled=true;entry.classList.add('is-dispersing');
   enter.style.opacity='0';
   timer=setTimeout(()=>{entry.classList.add('is-flying');window.dispatchEvent(new Event('heif:warp'));timer=setTimeout(finish,1450);},420);
  };

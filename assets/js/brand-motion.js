@@ -5,7 +5,7 @@
  const fonts=['400 16px "Josefin Sans"','400 32px "Phonk Contrast"'];
  if(document.getElementById('hero-heading')) fonts.push('300 48px "Halyard Display"','600 48px "Halyard Display"');
  const ready=document.fonts?Promise.all(fonts.map(font=>document.fonts.load(font))).catch(()=>{}):Promise.resolve();
- Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1100))]).then(()=>requestAnimationFrame(clearLoader));
+ Promise.race([ready,new Promise(resolve=>setTimeout(resolve,600))]).then(()=>requestAnimationFrame(clearLoader));
  window.addEventListener('pageshow',event=>{if(event.persisted)clearLoader();});
  document.addEventListener('click',event=>{
   if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -14,7 +14,7 @@
   const url=new URL(link.href,location.href);
   if(url.origin!==location.origin || url.pathname===location.pathname || !url.pathname.endsWith('.html')) return;
   document.documentElement.classList.add('brand-loading');
-  setTimeout(clearLoader,1800);
+  setTimeout(clearLoader,900);
  });
  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{

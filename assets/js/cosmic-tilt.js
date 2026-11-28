@@ -3,7 +3,8 @@
  // Sensor events only update targets; the galaxy's single animation loop renders them.
  const coarse=matchMedia('(pointer:coarse)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const Sensor=window.DeviceOrientationEvent;
- if(!coarse.matches||!Sensor||!window.isSecureContext)return;
+ if(!coarse.matches)return;
+ if(!Sensor||!window.isSecureContext){window.heifTilt={x:0,y:0,active:false,automatic:true};return;}
  const state=window.heifTilt={x:0,y:0,active:false,automatic:false};
  let previous=null,travelX=0,travelY=0;
  let origin=null,listening=false,enabled=false,pending=false,received=false,timeout=0;
@@ -81,6 +82,7 @@
   prompt.querySelector('[data-tilt-accept]').addEventListener('click',()=>activate(true));
   prompt.querySelector('[data-tilt-skip]').addEventListener('click',()=>{save('off');stop();dismissPrompt();});
   prompt.addEventListener('cancel',e=>{e.preventDefault();save('off');stop();dismissPrompt();});
+  if(typeof prompt.showModal!=='function'){prompt.remove();prompt=null;save('off');stop();return;}
   document.body.appendChild(prompt);prompt.showModal();
  };
  const sync=()=>{

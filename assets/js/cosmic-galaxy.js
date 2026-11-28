@@ -22,43 +22,17 @@
   }
  };
  const introOpen=()=>document.documentElement.classList.contains('cosmic-intro-open');
- const loadMap=name=>new Promise((resolve,reject)=>{
-  const img=new Image();img.onload=()=>{
-   const tile=document.createElement('canvas');tile.width=img.naturalWidth;tile.height=img.naturalHeight;
-   const c=tile.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
-   resolve({data:c.getImageData(0,0,tile.width,tile.height).data,w:tile.width,h:tile.height});
-  };img.onerror=reject;img.src='assets/img/space/'+name+'.webp';
- });
- const project=(map,cloud,kind)=>{
-  const size=kind==='earth'?384:192,half=size/2;
-  const surface=document.createElement('canvas');surface.width=surface.height=size;
-  const c=surface.getContext('2d'),out=c.createImageData(size,size);
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const nx=(x+.5-half)/half,ny=(y+.5-half)/half,rr=nx*nx+ny*ny;
-   if(rr>=1)continue;
-   const nz=Math.sqrt(1-rr),u=((Math.atan2(nx,nz)/Math.PI/2+.52)%1+1)%1,v=.5+Math.asin(ny)/Math.PI;
-   const at=(Math.min(map.h-1,Math.floor(v*map.h))*map.w+Math.floor(u*map.w))*4;
-   const dest=(y*size+x)*4,light=.12+.88*Math.max(0,-nx*.45-ny*.35+nz*.82);
-   let clouds=0;
-   if(cloud){const ci=(Math.min(cloud.h-1,Math.floor(v*cloud.h))*cloud.w+Math.floor(u*cloud.w))*4;clouds=Math.pow(cloud.data[ci]/255,1.3)*.85;}
-   for(let channel=0;channel<3;channel++){
-    const value=map.data[at+channel]*(1-clouds)+242*clouds;
-    const rim=kind==='earth'?Math.pow(1-nz,4)*[14,42,75][channel]:0;
-    out.data[dest+channel]=Math.min(255,value*light+rim);
-   }
-   out.data[dest+3]=Math.min(255,(1-Math.sqrt(rr))*half*255);
+ const loadTextures=()=>{
+  for(const kind of ['earth','saturn','mars','neptune']){
+   const img=new Image();img.decoding='async';
+   img.onload=()=>{
+    textures[kind]=img;
+    const p=planets.find(planet=>planet.kind===kind);
+    if(p)paintSprite(p);draw();
+   };
+   // Retain the shaded fallback if a texture is unavailable.
+   img.src='assets/img/space/'+kind+'-sphere.webp';
   }
-  c.putImageData(out,0,0);return surface;
- };
- const loadTextures=async()=>{
-  const tasks=[['earth','earth_daymap'],['saturn','saturn'],['mars','mars'],['neptune','neptune']];
-  await Promise.all(tasks.map(async([kind,name])=>{
-   try{
-    const [map,cloud]=await Promise.all([loadMap(name),kind==='earth'?loadMap('earth_clouds').catch(()=>null):null]);
-    textures[kind]=project(map,cloud,kind);
-    const p=planets.find(p=>p.kind===kind);if(p)paintSprite(p);draw();
-   }catch{/* The shaded sphere remains usable when a texture cannot load. */}
-  }));
  };
  let contextLost=false;
  let width=0,height=0,frame=0,last=0,time=0,entryTime=0,scroll=scrollY,target=scrollY,dragging=false;
@@ -301,6 +275,7 @@
  document.addEventListener('pointerup',resume,{passive:true});document.addEventListener('pointercancel',resume,{passive:true});
  document.addEventListener('lostpointercapture',resume,{passive:true});
  resize();
+ window.dispatchEvent(new Event('heif:galaxy-ready'));
  loadTextures();
  loadEntryMarks();
 })();
