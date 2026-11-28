@@ -2,7 +2,6 @@
  'use strict';
  const root=document.documentElement,entry=document.getElementById('cosmic-entry');
  if(!entry||!root.classList.contains('cosmic-intro-open'))return;
- clearTimeout(window.heifIntroFailSafe);
  const enter=entry.querySelector('[data-enter]');
  const content=[...document.querySelectorAll('body > header,body > main,body > footer')];
  const oldFocus=document.activeElement;
@@ -10,7 +9,7 @@
  // Rasterize the actual label so particles disperse from its letter shapes.
  const scatterLabel=()=>{
   const layer=document.createElement('canvas');layer.className='cosmic-entry-particles';layer.setAttribute('aria-hidden','true');
-  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse), (max-width:900px)').matches?1.25:2);
   layer.width=w*dpr;layer.height=h*dpr;entry.appendChild(layer);
   const c=layer.getContext('2d');if(!c){layer.remove();return;}c.scale(dpr,dpr);
   const bounds=enter.getBoundingClientRect();
@@ -32,7 +31,7 @@
  };
  entry.hidden=false;content.forEach(el=>el.inert=true);entry.focus({preventScroll:true});
  const finish=()=>{
-  if(finished)return;finished=true;clearTimeout(timer);cancelAnimationFrame(particleFrame);entry.querySelector('.cosmic-entry-particles')?.remove();
+  if(finished)return;finished=true;clearTimeout(timer);clearTimeout(window.heifEntryWatchdog);cancelAnimationFrame(particleFrame);entry.querySelector('.cosmic-entry-particles')?.remove();
   try{sessionStorage.setItem('heif-entered','1');}catch{}
   root.classList.remove('cosmic-intro-open');content.forEach(el=>el.inert=false);
   entry.classList.add('is-exiting');window.dispatchEvent(new Event('heif:entered'));
@@ -57,4 +56,6 @@
  };
  enter.addEventListener('click',begin);entry.addEventListener('keydown',keys);
  window.addEventListener('pageshow',e=>{if(e.persisted)finish();});
+ // Only disarm initial recovery after all entry controls are connected.
+ clearTimeout(window.heifIntroFailSafe);
 })();

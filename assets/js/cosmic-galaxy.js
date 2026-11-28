@@ -71,7 +71,7 @@
  const build=()=>{
   seed=7419;
   // Low-resolution nebula is painted once per resize, never regenerated per frame.
-  const ratio=1;
+  const ratio=mobile.matches?.6:1;
   sky.width=Math.round(width*ratio);sky.height=Math.round(height*ratio);
   paint.setTransform(ratio,0,0,ratio,0,0);paint.clearRect(0,0,width,height);
   const spread=Math.max(width,height);
@@ -91,6 +91,7 @@
   }
   paint.restore();
   // Cache each planet separately so scroll zoom never repaints its surface.
+  planets.forEach(p=>{p.sprite.width=p.sprite.height=0;});
   planets=[
    {kind:'earth',r:Math.min(width*.087,height*.09,66),rings:false,z:1.2,phase:-.85,speed:.045,orbit:1},
    {kind:'saturn',r:Math.min(width*.05,height*.05,36),rings:true,z:.8,phase:2.8,speed:.032,orbit:1.05},
@@ -223,7 +224,7 @@
   draw();
  };
  const start=()=>{if(!contextLost&&!frame&&!document.hidden&&!reduced.matches&&!dragging)frame=requestAnimationFrame(tick);};
- const pixelRatio=()=>Math.max(1,Math.min((devicePixelRatio||1)*(window.visualViewport?.scale||1),mobile.matches?2:2.5,Math.sqrt((mobile.matches?2200000:3500000)/(width*height))));
+ const pixelRatio=()=>Math.max(1,Math.min((devicePixelRatio||1)*(window.visualViewport?.scale||1),mobile.matches?1.5:2.5,Math.sqrt((mobile.matches?1100000:3500000)/(width*height))));
  const resize=()=>{
   // Mobile browser chrome expands/collapses while scrolling. Keep one stable
   // backing surface instead of clearing/resizing the canvas on every toolbar tick.

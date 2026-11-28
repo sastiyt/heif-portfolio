@@ -32,12 +32,13 @@
 
   
   
+  <script src="assets/js/cosmic-entry.js?v=20261128-4" defer></script>
   <script src="assets/js/script.js?v=20261110-1" defer></script>
 
   <script src="assets/js/scroll-animations.js?v=20261111-14" defer></script>
   
 <link rel="stylesheet" href="assets/css/performance.css?v=20261112-1">
-<script src="assets/js/cosmic-galaxy.js?v=20261128-2" defer></script>
+<script src="assets/js/cosmic-galaxy.js?v=20261128-4" defer></script>
   <script src="assets/js/optional-effects.js?v=20261128-2" defer></script>
   <link rel="canonical" href="https://heif.work/">
   <meta property="og:url" content="https://heif.work/">
@@ -50,8 +51,34 @@
 <script>document.documentElement.classList.add('brand-loading');setTimeout(function(){document.documentElement.classList.remove('brand-loading');},900);</script>
 <link rel="stylesheet" href="assets/css/artwork-explorer.css?v=20261111-9">
 <link rel="stylesheet" href="assets/css/cosmic-entry.css?v=20261112-1">
-<script>try{if(!sessionStorage.getItem('heif-entered')&&!location.hash){document.documentElement.classList.add('cosmic-intro-open');window.heifIntroFailSafe=setTimeout(function(){document.documentElement.classList.remove('cosmic-intro-open');},6000);}}catch{}</script>
-<script src="assets/js/cosmic-entry.js?v=20261128-2" defer></script>
+<script>
+/* Entry recovery runs independently of deferred effects and slow asset requests. */
+(function(){
+ var root=document.documentElement;
+ window.heifRecoverEntry=function(){
+  clearTimeout(window.heifIntroFailSafe);clearTimeout(window.heifEntryWatchdog);
+  root.classList.remove('cosmic-intro-open','brand-loading');
+  var entry=document.getElementById('cosmic-entry');
+  if(entry){entry.hidden=true;entry.style.display='none';}
+  document.querySelectorAll('body > header,body > main,body > footer').forEach(function(el){el.inert=false;el.removeAttribute('inert');});
+  try{sessionStorage.setItem('heif-entered','1');}catch(e){}
+  window.dispatchEvent(new Event('heif:entered'));
+ };
+ document.addEventListener('click',function(e){
+  var target=e.target.closest&&e.target.closest('[data-enter]');
+  if(target&&root.classList.contains('cosmic-intro-open')){
+   clearTimeout(window.heifEntryWatchdog);
+   window.heifEntryWatchdog=setTimeout(window.heifRecoverEntry,2800);
+  }
+ },true);
+ window.addEventListener('pageshow',function(e){if(e.persisted)window.heifRecoverEntry();});
+ try{if(!sessionStorage.getItem('heif-entered')&&!location.hash){
+  root.classList.add('cosmic-intro-open');
+  window.heifIntroFailSafe=setTimeout(window.heifRecoverEntry,6000);
+ }}catch(e){}
+})();
+</script>
+
 <link rel="stylesheet" href="assets/css/qr-pay.css?v=20261128-3">
 <script src="assets/js/qr-pay.js?v=20261128-1" defer></script>
 <link rel="preload" href="assets/img/space/earth-sphere.webp" as="image">
